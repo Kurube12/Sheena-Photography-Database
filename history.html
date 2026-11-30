@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Booking History</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html.admin-lock body {
+      visibility: hidden;
+    }
+  </style>
+  <script>
+    document.documentElement.classList.add('admin-lock');
+    var preferredBase = '';
+    try {
+      preferredBase = (window.localStorage.getItem('apiBaseUrl') || '').trim();
+    } catch (e) {
+      preferredBase = '';
+    }
+    var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    var onPhpServer = isLocalHost && window.location.port === '8000';
+    var onApacheLocalhost = isLocalHost && (!window.location.port || window.location.port === '80' || window.location.port === '443');
+    var apiSessionUrl = 'api/session.php';
+    if (onPhpServer) {
+      apiSessionUrl = 'api/session.php';
+    } else if (onApacheLocalhost) {
+      apiSessionUrl = 'api/session.php';
+    } else if (preferredBase) {
+      apiSessionUrl = preferredBase.replace(/\/+$/, '') + '/api/session.php';
+    } else if (isLocalHost) {
+      apiSessionUrl = 'http://127.0.0.1:8000/api/session.php';
+    }
+    var apiCredentials = onPhpServer ? 'same-origin' : 'include';
+    fetch(apiSessionUrl, { credentials: apiCredentials })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var isAdmin = !!(data && data.authenticated && data.owner && data.owner.is_admin);
+        if (!isAdmin) {
+          window.location.replace('log-in.html');
+          return;
+        }
+        document.documentElement.classList.remove('admin-lock');
+      })
+      .catch(function () {
+        window.location.replace('log-in.html');
+      });
+  </script>
+</head>
+<body class="admin-page">
+  <header>
+    <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+    <nav data-auth-state="pending">
+      <a href="admin.html">Dashboard</a>
+      <a href="calendar.html">Calendar</a>
+      <a class="active" href="history.html">History</a>
+      <a id="history-profile-link" href="log-in.html">Profile</a>
+    </nav>
+  </header>
+
+  <div class="page-wrap gap">
+    <main class="card fade-up">
+      <p class="kicker">Admin Archive</p>
+      <h1>Booking History</h1>
+      <p>All booking records are listed here, including Pending, Confirmed, Cancelled, and Done.</p>
+
+      <div style="display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap;">
+        <input type="text" id="history-search-input" list="history-search-suggestions" placeholder="Search by name, email, or phone..." style="flex: 1; min-width: 200px; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+        <datalist id="history-search-suggestions"></datalist>
+        <select id="history-status-filter" style="padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Done">Done</option>
+        </select>
+        <input type="date" id="history-date-filter" style="padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+        <button class="btn" type="button" id="history-apply-filters">Apply Filters</button>
+        <button class="btn" type="button" id="history-reset-filters">Reset</button>
+      </div>
+
+      <div class="admin-toolbar">
+        <a class="btn" href="admin.html">Back to Dashboard</a>
+      </div>
+
+      <section id="history-bookings-list" class="admin-list"></section>
+    </main>
+
+    <p class="footnote">History shows all booking statuses for complete records.</p>
+  </div>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>09944695822</p>
+        </div>
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+
+  <script src="nav-auth.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

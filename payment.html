@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Payment</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .payment-shell {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .payment-checkout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .payment-panel {
+      background: #f8faf8;
+      border: 1px solid #d8dfd9;
+      border-radius: 14px;
+      padding: 1rem;
+    }
+
+    .payment-panel h3 {
+      margin: 0 0 0.85rem;
+      font-size: 1.05rem;
+    }
+
+    .payment-methods-list {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .payment-method-option {
+      border: 1px solid #d8dfd9;
+      border-radius: 12px;
+      background: #fff;
+      padding: 0.75rem 0.9rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.7rem;
+      align-items: start;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .payment-method-option input {
+      margin-top: 0.2rem;
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .payment-method-option strong {
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .payment-method-option small {
+      color: #4b6358;
+      display: block;
+      line-height: 1.35;
+    }
+
+    .payment-method-option.selected {
+      border-color: #1f7768;
+      box-shadow: 0 0 0 2px rgba(31, 119, 104, 0.12);
+    }
+
+    .payment-online-fields {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .payment-inline-note {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #4b6358;
+    }
+
+    .payment-submit-row {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .payment-receipt {
+      margin-top: 1rem;
+      border: 1px solid #d8dfd9;
+      background: #f8faf8;
+      border-radius: 14px;
+      padding: 1rem;
+    }
+
+    .payment-receipt h3 {
+      margin: 0 0 0.7rem;
+      font-size: 1.04rem;
+    }
+
+    .payment-receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .payment-receipt-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    .payment-receipt-item span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5a6e64;
+    }
+
+    .card-payment-fields {
+      margin-top: 0.75rem;
+      padding: 0.8rem;
+      border: 1px solid #d8dfd9;
+      border-radius: 12px;
+      background: #ffffff;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.1rem;
+    }
+
+    .card-badge {
+      border: 1px solid #ccd6cf;
+      border-radius: 6px;
+      padding: 0 0.18rem;
+      font-size: 0.72rem;
+      background: #f5f8f5;
+      color: #1f352d;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      height: 38px;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+
+    .card-badge-logo {
+      display: block;
+      width: auto;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: contain;
+      object-position: center;
+      transform: scale(1.12);
+      transform-origin: center;
+    }
+
+    .card-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 620px) {
+      .card-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .payment-checkout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="book-now-page">
+  <header>
+    <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+    <nav data-auth-state="pending">
+      <a href="index.html">Home</a>
+      <a href="faq.html">FAQ</a>
+      <a href="fromo.html">Promo</a>
+      <a class="active" href="book-now.html">Book Now</a>
+      <a href="admin.html">Dashboard</a>
+      <a href="log-in.html">Log In</a>
+    </nav>
+  </header>
+
+  <div class="page-wrap">
+    <main class="card fade-up">
+      <p class="kicker">Payment Step</p>
+      <h1>Choose payment method</h1>
+      <p>Select online payment or cash. Your payment record is stored separately from the booking.</p>
+
+      <div class="payment-shell">
+      <div class="booking-summary" id="payment-booking-summary" style="margin-bottom:0.2rem;">
+        <div class="booking-summary-items">
+          <div class="booking-summary-item">
+            <strong>Booking ID</strong>
+            <span id="pay-booking-id">-</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Session</strong>
+            <span id="pay-type">-</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Package</strong>
+            <span id="pay-package">-</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Date</strong>
+            <span id="pay-date">-</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Time</strong>
+            <span id="pay-time">-</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Amount</strong>
+            <span id="pay-amount">-</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="payment-form">
+        <div class="payment-checkout">
+          <section class="payment-panel">
+            <h3>Payment Method</h3>
+            <div id="payment-methods" class="payment-methods-list"></div>
+          </section>
+
+          <section class="payment-panel">
+            <h3>Payment Details</h3>
+
+            <label>
+              Payment Type
+              <select name="paymentType" id="payment-type-select">
+                <option value="Full">Full Payment</option>
+                <option value="Deposit">Deposit</option>
+                <option value="Balance">Balance</option>
+              </select>
+            </label>
+
+            <div id="online-payment-fields" class="payment-online-fields" style="display:none; margin-top:0.7rem;">
+              <label id="reference-wrap" style="display:block;">
+                Online Reference Number
+                <input type="text" name="referenceNo" placeholder="Transaction reference">
+              </label>
+
+              <label id="proof-wrap" style="display:block; margin-top:0;">
+                 URL (optional)
+                <input type="url" name="proofUrl" placeholder="https://example.com/receipt.png">
+              </label>
+
+              <p class="payment-inline-note">For online payments, provide the reference number before continuing.</p>
+            </div>
+
+            <div id="card-payment-fields" class="card-payment-fields" style="display:none;">
+              <div class="card-badges">
+                <span class="card-badge"><img class="card-badge-logo" src="img/cardIcon/visa.png" alt=""></span>
+                <span class="card-badge"><img class="card-badge-logo" src="img/cardIcon/card.png" alt=""></span>
+                <span class="card-badge"><img class="card-badge-logo" src="img/cardIcon/american-express.png" alt=""></span>
+                <span class="card-badge"><img class="card-badge-logo" src="img/cardIcon/jcb.png" alt=""></span>
+              </div>
+
+              <label>
+                Card Number
+                <input type="text" name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456">
+              </label>
+
+              <div class="card-split">
+                <label>
+                  Expiration Date
+                  <input type="text" name="cardExpiry" inputmode="numeric" maxlength="5" placeholder="MM/YY">
+                </label>
+                <label>
+                  Security Code
+                  <input type="text" name="cardCvv" inputmode="numeric" maxlength="4" placeholder="CVV/CVC">
+                </label>
+              </div>
+
+              <label>
+                Full Name
+                <input type="text" name="cardHolderName" autocomplete="cc-name" placeholder="Cardholder full name">
+              </label>
+
+              <p class="payment-inline-note">Card details are used only to complete this payment step.</p>
+            </div>
+
+            <p id="payment-method-note" class="payment-inline-note" style="margin-top:0.8rem;">Select a method to continue.</p>
+
+            <div class="payment-submit-row">
+              <button class="btn btn-primary" type="submit">Continue</button>
+              <a class="btn" href="book-now.html" style="background:#e0e8e2; color:#122620;">Back to Bookings</a>
+            </div>
+          </section>
+        </div>
+      </form>
+
+      <p id="payment-feedback" style="margin-top:1rem; font-weight:700;"></p>
+
+      <section id="payment-receipt" class="payment-receipt" style="display:none;">
+        <h3>Payment Receipt</h3>
+        <p class="payment-inline-note" style="margin-bottom:0.8rem;">Your payment has been recorded successfully.</p>
+        <div class="payment-receipt-grid">
+          <div class="payment-receipt-item"><span>Receipt No</span><strong id="receipt-no">-</strong></div>
+          <div class="payment-receipt-item"><span>Booking</span><strong id="receipt-booking">-</strong></div>
+          <div class="payment-receipt-item"><span>Method</span><strong id="receipt-method">-</strong></div>
+          <div class="payment-receipt-item"><span>Payment Type</span><strong id="receipt-type">-</strong></div>
+          <div class="payment-receipt-item"><span>Amount</span><strong id="receipt-amount">-</strong></div>
+          <div class="payment-receipt-item"><span>Status</span><strong id="receipt-status">-</strong></div>
+          <div class="payment-receipt-item"><span>Reference</span><strong id="receipt-reference">-</strong></div>
+          <div class="payment-receipt-item"><span>Created</span><strong id="receipt-created">-</strong></div>
+        </div>
+        <div class="payment-submit-row" style="margin-top:0.9rem;">
+          <a class="btn btn-primary" href="index.html">Back to Home</a>
+        </div>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function resolveApiUrl(path) {
+      var clean = String(path || '').replace(/^\/+/, '');
+      var preferredBase = '';
+      try {
+        preferredBase = (window.localStorage.getItem('apiBaseUrl') || '').trim();
+      } catch (e) {
+        preferredBase = '';
+      }
+      var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      var onPhpServer = isLocalHost && window.location.port === '8000';
+      var onApacheLocalhost = isLocalHost && (!window.location.port || window.location.port === '80' || window.location.port === '443');
+      if (onPhpServer) {
+        return clean;
+      }
+      if (onApacheLocalhost) {
+        return clean;
+      }
+      if (preferredBase) {
+        return preferredBase.replace(/\/+$/, '') + '/' + clean;
+      }
+      if (isLocalHost) {
+        return 'http://127.0.0.1:8000/' + clean;
+      }
+      return clean;
+    }
+
+    var API_CREDENTIALS = window.location.port === '8000' ? 'same-origin' : 'include';
+
+    function formatCurrencyPhp(amount) {
+      var value = Number(amount || 0);
+      return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(value);
+    }
+
+    var params = new URLSearchParams(location.search);
+    var bookingId = Number(params.get('bookingId') || 0);
+    var selectedMethodCode = '';
+    var methodsByCode = {};
+    var paymentFormEl = document.getElementById('payment-form');
+    var paymentTypeSelectEl = document.getElementById('payment-type-select');
+    var paymentReceiptEl = document.getElementById('payment-receipt');
+    var paymentTypeOptionsMarkup = paymentTypeSelectEl ? paymentTypeSelectEl.innerHTML : '';
+
+    function setCashPaymentTypeMode(isCashMode) {
+      if (!paymentTypeSelectEl) {
+        return;
+      }
+      if (isCashMode) {
+        paymentTypeSelectEl.innerHTML = '<option value="Full">Full Payment</option>';
+        paymentTypeSelectEl.value = 'Full';
+        paymentTypeSelectEl.disabled = true;
+      } else {
+        if (paymentTypeSelectEl.innerHTML !== paymentTypeOptionsMarkup) {
+          paymentTypeSelectEl.innerHTML = paymentTypeOptionsMarkup;
+        }
+        paymentTypeSelectEl.disabled = false;
+      }
+    }
+
+    function renderReceipt(booking, payment) {
+      if (!paymentReceiptEl || !payment) {
+        return;
+      }
+
+      var createdText = payment.createdAt ? new Date(payment.createdAt).toLocaleString() : '-';
+      var receiptNo = 'RCPT-' + String(payment.id || '').padStart(6, '0');
+      var methodCode = String(payment.method && payment.method.code ? payment.method.code : '').toUpperCase();
+      var displayMethod = methodCode === 'CASH' ? 'Cash Payment' : (payment.method && payment.method.label ? payment.method.label : '-');
+
+      document.getElementById('receipt-no').textContent = receiptNo;
+      document.getElementById('receipt-booking').textContent = booking ? ('#' + booking.id) : ('#' + String(payment.bookingId || ''));
+      document.getElementById('receipt-method').textContent = displayMethod;
+      document.getElementById('receipt-type').textContent = payment.type || 'Full';
+      document.getElementById('receipt-amount').textContent = formatCurrencyPhp(payment.amount || 0);
+      document.getElementById('receipt-status').textContent = payment.status || 'Pending';
+      document.getElementById('receipt-reference').textContent = payment.referenceNo || '-';
+      document.getElementById('receipt-created').textContent = createdText;
+
+      if (paymentFormEl) {
+        paymentFormEl.style.display = 'none';
+      }
+      paymentReceiptEl.style.display = 'block';
+      paymentReceiptEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function ensureCashOnDeliveryMethod(methods) {
+      var hasCash = (methods || []).some(function (method) {
+        return String(method.code || '').toUpperCase() === 'CASH';
+      });
+      if (hasCash) {
+        return methods;
+      }
+      var cloned = Array.isArray(methods) ? methods.slice() : [];
+      cloned.unshift({ id: 0, code: 'CASH', label: 'Cash Payment', isOnline: false });
+      return cloned;
+    }
+
+    function updateOnlineFields() {
+      var selected = methodsByCode[selectedMethodCode];
+      var showOnline = !!(selected && selected.isOnline);
+      var isCashMode = String(selectedMethodCode || '').toUpperCase() === 'CASH';
+      var isCardMethod = String(selectedMethodCode || '').toUpperCase() === 'CARD';
+      var onlineFields = document.getElementById('online-payment-fields');
+      var cardFields = document.getElementById('card-payment-fields');
+      var methodNote = document.getElementById('payment-method-note');
+
+      setCashPaymentTypeMode(isCashMode);
+
+      if (onlineFields) {
+        onlineFields.style.display = showOnline && !isCardMethod ? '' : 'none';
+      }
+
+      if (cardFields) {
+        cardFields.style.display = showOnline && isCardMethod ? '' : 'none';
+      }
+
+      if (methodNote) {
+        if (!selectedMethodCode) {
+          methodNote.textContent = 'Select a method to continue.';
+        } else if (isCashMode) {
+          methodNote.textContent = 'Cash Payment selected. Payment type is fixed to Full Payment.';
+        } else if (isCardMethod) {
+          methodNote.textContent = 'Credit/Debit card selected. Fill out the card details to continue.';
+        } else if (showOnline) {
+          methodNote.textContent = 'Online payment selected. Reference number is required.';
+        } else {
+          methodNote.textContent = 'Cash Payment selected. No extra payment details are required.';
+        }
+      }
+    }
+
+    function renderMethods(methods) {
+      var methodsWrap = document.getElementById('payment-methods');
+      methodsWrap.innerHTML = '';
+      methodsByCode = {};
+
+      var normalizedMethods = ensureCashOnDeliveryMethod(methods);
+
+      normalizedMethods.forEach(function (method, index) {
+        methodsByCode[method.code] = method;
+
+        var option = document.createElement('label');
+        option.className = 'payment-method-option';
+        var paymentLabel = method.label;
+        if (String(method.code || '').toUpperCase() === 'CASH') {
+          paymentLabel = 'Cash Payment';
+        }
+        option.innerHTML =
+          '<input type="radio" name="paymentMethodChoice" value="' + method.code + '">' +
+          '<div><strong>' + paymentLabel + '</strong><small>' + (method.isOnline ? 'Pay online using your preferred app or gateway.' : 'Pay in cash on the day of your booking.') + '</small></div>';
+
+        var radio = option.querySelector('input[type="radio"]');
+        radio.addEventListener('change', function () {
+          selectedMethodCode = method.code;
+          document.querySelectorAll('#payment-methods .payment-method-option').forEach(function (el) {
+            el.classList.remove('selected');
+          });
+          option.classList.add('selected');
+          updateOnlineFields();
+        });
+
+        methodsWrap.appendChild(option);
+
+        if (index === 0) {
+          selectedMethodCode = method.code;
+          radio.checked = true;
+          option.classList.add('selected');
+        }
+      });
+
+      updateOnlineFields();
+    }
+
+    function setSummary(booking, amount) {
+      if (!booking) {
+        return;
+      }
+      document.getElementById('pay-booking-id').textContent = '#' + booking.id;
+      document.getElementById('pay-type').textContent = booking.type || '-';
+      document.getElementById('pay-package').textContent = booking.package || '-';
+      document.getElementById('pay-date').textContent = booking.date || '-';
+      document.getElementById('pay-time').textContent = booking.time || '-';
+      document.getElementById('pay-amount').textContent = formatCurrencyPhp(amount);
+    }
+
+    async function loadPaymentData() {
+      if (!bookingId) {
+        document.getElementById('payment-feedback').textContent = 'Booking ID is missing. Please confirm a booking first.';
+        return;
+      }
+
+      var response = await fetch(resolveApiUrl('api/payments.php?booking_id=' + encodeURIComponent(String(bookingId))), {
+        credentials: API_CREDENTIALS
+      });
+      var raw = await response.text();
+      var data;
+      try {
+        data = JSON.parse(raw);
+      } catch (parseErr) {
+        document.getElementById('payment-feedback').textContent = 'Server returned invalid response.';
+        return;
+      }
+
+      if (!response.ok || !data.ok) {
+        document.getElementById('payment-feedback').textContent = data.error || 'Unable to load payment data.';
+        return;
+      }
+
+      renderMethods(Array.isArray(data.methods) ? data.methods : []);
+      setSummary(data.booking, data.suggestedAmount || 0);
+    }
+
+    document.getElementById('payment-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var form = event.target;
+      var feedback = document.getElementById('payment-feedback');
+
+      if (!bookingId) {
+        feedback.textContent = 'Booking ID is required.';
+        return;
+      }
+      if (!selectedMethodCode) {
+        feedback.textContent = 'Please select a payment method.';
+        return;
+      }
+
+      var selectedMethod = methodsByCode[selectedMethodCode] || null;
+      var isCashMode = String(selectedMethodCode || '').toUpperCase() === 'CASH';
+      var isCardMethod = String(selectedMethodCode || '').toUpperCase() === 'CARD';
+
+      if (selectedMethod && selectedMethod.isOnline && !isCardMethod && form.referenceNo.value.trim() === '') {
+        feedback.textContent = 'Please provide your online reference number.';
+        return;
+      }
+
+      if (isCardMethod) {
+        var cardNumber = form.cardNumber.value.replace(/\s+/g, '').trim();
+        var cardExpiry = form.cardExpiry.value.trim();
+        var cardCvv = form.cardCvv.value.trim();
+        var cardHolderName = form.cardHolderName.value.trim();
+
+        if (!/^\d{13,19}$/.test(cardNumber)) {
+          feedback.textContent = 'Please enter a valid card number.';
+          return;
+        }
+        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry)) {
+          feedback.textContent = 'Please enter a valid expiration date (MM/YY).';
+          return;
+        }
+        if (!/^\d{3,4}$/.test(cardCvv)) {
+          feedback.textContent = 'Please enter a valid security code (CVV/CVC).';
+          return;
+        }
+        if (!cardHolderName) {
+          feedback.textContent = 'Please provide the card holder full name.';
+          return;
+        }
+      }
+
+      var derivedReferenceNo = '';
+      if (selectedMethod && selectedMethod.isOnline) {
+        if (isCardMethod) {
+          var cardDigits = form.cardNumber.value.replace(/\D+/g, '');
+          var last4 = cardDigits.slice(-4);
+          derivedReferenceNo = 'CARD-' + (last4 || '0000');
+        } else {
+          derivedReferenceNo = form.referenceNo.value.trim();
+        }
+      }
+
+      var payload = {
+        bookingId: bookingId,
+        paymentMethodCode: selectedMethodCode,
+        paymentType: isCashMode ? 'Full' : form.paymentType.value,
+        referenceNo: derivedReferenceNo,
+        proofUrl: selectedMethod && selectedMethod.isOnline && !isCardMethod ? form.proofUrl.value.trim() : ''
+      };
+
+      var response = await fetch(resolveApiUrl('api/payments.php'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: API_CREDENTIALS,
+        body: JSON.stringify(payload)
+      });
+      var raw = await response.text();
+      var data;
+      try {
+        data = JSON.parse(raw);
+      } catch (parseErr) {
+        feedback.textContent = 'Server returned invalid response while saving payment.';
+        return;
+      }
+
+      if (!response.ok || !data.ok) {
+        feedback.textContent = data.error || 'Unable to save payment.';
+        return;
+      }
+
+      feedback.textContent = 'Payment saved successfully.';
+      renderReceipt(data.booking || null, data.payment || null);
+    });
+
+    loadPaymentData();
+  </script>
+  <script src="nav-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Log In</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="log-in-page">
+  
+    <header>
+            <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+      <nav data-auth-state="pending">
+  
+        <a href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="fromo.html">Promo</a>
+        <a href="book-now.html">Book Now</a>
+        <a href="admin.html">Dashboard</a>
+        <a class="active" href="log-in.html">Log In</a>
+      </nav>
+    </header>
+
+<div class="page-wrap gap">
+    <main class="card fade-up log-in-card" style="max-width:560px; margin:0 auto;">
+      <p class="kicker">Client Portal</p>
+      
+      <!-- Profile View (when logged in) -->
+      <div id="profile-panel" style="display: none;">
+        <h1>Your Profile</h1>
+        <div style="padding: 2rem 0;">
+          <p style="color: #999; font-size: 0.9rem;">Email Address</p>
+          <p style="font-size: 1.1rem; font-weight: 500; margin: 0.3rem 0 2rem;"><span id="profile-email"></span></p>
+          
+          <p style="color: #999; font-size: 0.9rem;">Member Since</p>
+          <p style="font-size: 1.1rem; font-weight: 500; margin: 0;">Created on <span id="profile-date"></span></p>
+        </div>
+
+        <section style="border-top:1px solid #e5e7eb; padding-top:1.2rem; margin-top:0.4rem;">
+          <h2 style="font-size:1.2rem; margin:0 0 0.75rem;">Pending Booking</h2>
+          <p id="pending-booking-empty" style="display:none; color:#666; margin:0 0 0.8rem;">No pending bookings right now.</p>
+          <div id="pending-bookings-list" style="display:grid; gap:0.8rem;"></div>
+        </section>
+
+        <section style="border-top:1px solid #e5e7eb; padding-top:1.2rem; margin-top:1.2rem;">
+          <h2 style="font-size:1.2rem; margin:0 0 0.75rem;">Cancelled Bookings</h2>
+          <p id="cancelled-booking-empty" style="display:none; color:#666; margin:0 0 0.8rem;">No cancelled bookings.</p>
+          <div id="cancelled-bookings-list" style="display:grid; gap:0.8rem;"></div>
+        </section>
+
+        <section style="border-top:1px solid #e5e7eb; padding-top:1.2rem; margin-top:1.2rem;">
+          <h2 style="font-size:1.2rem; margin:0 0 0.75rem;">Booking History</h2>
+          <p id="booking-history-empty" style="display:none; color:#666; margin:0 0 0.8rem;">No booking history yet.</p>
+          <div id="booking-history-list" style="display:grid; gap:0.8rem;"></div>
+        </section>
+
+        <p id="profile-booking-error" style="display:none; color:#991b1b; margin:0.9rem 0 0;"></p>
+        
+        <button id="logout-btn" class="btn btn-primary" style="width: 100%; background: #991b1b; margin-top:1.2rem;">Log Out</button>
+      </div>
+
+      <!-- Login Form (when not logged in) -->
+      <div id="login-panel">
+        <h1>Log in to your account</h1>
+        <p>Track bookings, invoices, and gallery delivery status from one dashboard.</p>
+        <p id="auth-status" style="display:none; margin:0.8rem 0 0; color:#166534;"></p>
+
+        <form id="owner-login-form">
+          <label>
+            Email Address
+            <input type="email" name="email" placeholder="you@email.com" required>
+          </label>
+
+          <label>
+            Password
+            <input type="password" name="password" placeholder="Enter your password" required>
+          </label>
+
+          <button class="btn btn-primary" type="submit">Log In</button>
+        </form>
+        <p id="login-error" style="display:none; color:#991b1b; margin:0.7rem 0 0;"></p>
+        <p style="margin-top: 1.5rem; text-align: center; color: #666;">Don't have an account? <a id="signup-link" href="#" style="color: #222; font-weight: 600; text-decoration: none;">Sign up</a></p>
+      </div>
+
+      <!-- Signup Form (when user clicks sign up) -->
+      <div id="signup-panel" style="display: none;">
+        <h1>Create your account</h1>
+        <p>Sign up to book sessions and manage your gallery access. We will send a verification email before you can log in.</p>
+
+        <form id="owner-signup-form">
+          <label>
+            Email Address
+            <input type="email" name="email" placeholder="you@email.com" required>
+          </label>
+
+          <label>
+            Password
+            <input type="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+          </label>
+
+          <button class="btn btn-primary" type="submit">Sign Up</button>
+        </form>
+        <p id="signup-success" style="display:none; color:#166534; margin:0.7rem 0 0;"></p>
+        <p id="signup-error" style="display:none; color:#991b1b; margin:0.7rem 0 0;"></p>
+        <p style="margin-top: 1.5rem; text-align: center; color: #666;">Already have an account? <a id="login-link" href="#" style="color: #222; font-weight: 600; text-decoration: none;">Log in</a></p>
+      </div>
+
+      <!-- Verification Code Panel (for offline code-based verification) -->
+      <div id="verify-code-panel" style="display: none;">
+        <h1>Verify your email</h1>
+        <p>Enter the 6-digit verification code sent to your email address.</p>
+
+        <form id="verify-code-form">
+          <label>
+            Email Address
+            <input type="email" id="verify-email" name="email" placeholder="you@email.com" required>
+          </label>
+
+          <label>
+            Verification Code (6 digits)
+            <input type="text" name="code" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required>
+          </label>
+
+          <button class="btn btn-primary" type="submit">Verify Email</button>
+        </form>
+        <p style="margin:0.75rem 0 0; text-align:center; color:#666;">
+          Didn't get the code?
+          <button id="resend-code-btn" type="button" style="background:none; border:none; color:#222; font-weight:600; text-decoration:underline; cursor:pointer; padding:0;">Resend code</button>
+        </p>
+        <p id="verify-code-success" style="display:none; color:#166534; margin:0.7rem 0 0;"></p>
+        <p id="verify-code-error" style="display:none; color:#991b1b; margin:0.7rem 0 0;"></p>
+        <p style="margin-top: 1.5rem; text-align: center; color: #666;"><a id="back-to-login-link" href="#" style="color: #222; font-weight: 600; text-decoration: none;">Back to login</a></p>
+      </div>
+    </main>
+
+    <p class="footnote">Forgot password? Contact support@sheenaphotography.example</p>
+  </div>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>09944695822</p>
+        </div>
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+
+  <script>
+    (function () {
+      function getApiBaseCandidates() {
+        var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        var onPhpServer = isLocalHost && window.location.port === '8000';
+        var onApacheLocalhost = isLocalHost && (!window.location.port || window.location.port === '80' || window.location.port === '443');
+        var preferredBase = '';
+        try {
+          preferredBase = (window.localStorage.getItem('apiBaseUrl') || '').trim();
+        } catch (e) {
+          preferredBase = '';
+        }
+
+        if (onPhpServer) {
+          return [''];
+        }
+
+        if (onApacheLocalhost) {
+          return [''];
+        }
+
+        var candidates = [];
+        if (preferredBase) {
+          candidates.push(preferredBase);
+        }
+        if (isLocalHost) {
+          candidates.push('http://127.0.0.1:8000');
+          candidates.push('http://localhost:8000');
+          candidates.push('http://localhost/PhotographyDatabase');
+          candidates.push('http://127.0.0.1/PhotographyDatabase');
+        }
+        candidates.push('');
+        return candidates;
+      }
+
+      function buildApiUrl(base, path) {
+        var clean = String(path || '').replace(/^\/+/, '');
+        if (!base) {
+          return clean;
+        }
+        return String(base).replace(/\/+$/, '') + '/' + clean;
+      }
+
+      async function apiFetch(path, options) {
+        var candidates = getApiBaseCandidates();
+        for (var i = 0; i < candidates.length; i++) {
+          var base = candidates[i];
+          var url = buildApiUrl(base, path);
+          try {
+            var response = await fetch(url, Object.assign({ credentials: 'include' }, options || {}));
+            try {
+              window.localStorage.setItem('apiBaseUrl', base || '');
+            } catch (e) {
+            }
+            return response;
+          } catch (err) {
+          }
+        }
+
+        var checked = candidates.map(function (base) { return buildApiUrl(base, path); }).join(', ');
+        throw new Error('Failed to reach API. Checked: ' + checked + '. Start backend and try again.');
+      }
+
+      var loginPanel = document.getElementById('login-panel');
+      var signupPanel = document.getElementById('signup-panel');
+      var profilePanel = document.getElementById('profile-panel');
+      var signupLink = document.getElementById('signup-link');
+      var loginLink = document.getElementById('login-link');
+      var logoutBtn = document.getElementById('logout-btn');
+      var authStatusEl = document.getElementById('auth-status');
+      var signupSuccessEl = document.getElementById('signup-success');
+
+      try {
+        var pageParams = new URLSearchParams(window.location.search);
+        var verifiedFlag = pageParams.get('verified');
+        if (authStatusEl && verifiedFlag === '1') {
+          authStatusEl.textContent = 'Email verified. You can log in now.';
+          authStatusEl.style.display = 'block';
+        } else if (authStatusEl && verifiedFlag === '0') {
+          authStatusEl.textContent = 'Verification link was invalid or expired. Please sign up again or contact support.';
+          authStatusEl.style.display = 'block';
+          authStatusEl.style.color = '#991b1b';
+        }
+      } catch (e) {
+      }
+
+      // Check session on page load
+      async function checkSession() {
+        try {
+          var res = await apiFetch('api/session.php');
+          var data = await res.json();
+          
+          if (data.authenticated) {
+            // User is logged in - show profile
+            showProfile(data.owner);
+          }
+        } catch (err) {
+          // Not logged in, show login form
+          showLoginForm();
+        }
+      }
+
+      function showLoginForm() {
+        loginPanel.style.display = 'block';
+        signupPanel.style.display = 'none';
+        profilePanel.style.display = 'none';
+        var verifyCodePanel = document.getElementById('verify-code-panel');
+        if (verifyCodePanel) {
+          verifyCodePanel.style.display = 'none';
+        }
+      }
+
+      function showSignupForm() {
+        loginPanel.style.display = 'none';
+        signupPanel.style.display = 'block';
+        profilePanel.style.display = 'none';
+        var verifyCodePanel = document.getElementById('verify-code-panel');
+        if (verifyCodePanel) {
+          verifyCodePanel.style.display = 'none';
+        }
+      }
+
+      function formatHumanDate(iso) {
+        if (!iso) {
+          return '';
+        }
+        var date = new Date(iso);
+        if (Number.isNaN(date.getTime())) {
+          return '';
+        }
+        return date.toLocaleString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      function setNavProfileLink() {
+        document.querySelectorAll('nav a[href="log-in.html"]').forEach(function (link) {
+          link.textContent = 'Profile';
+        });
+      }
+
+      function setAdminNavLinks() {
+        document.querySelectorAll('nav').forEach(function (nav) {
+          var adminLink = nav.querySelector('a[href="admin.html"]') || document.createElement('a');
+          adminLink.href = 'admin.html';
+          adminLink.textContent = 'Dashboard';
+
+          var calendarLink = nav.querySelector('a[href="calendar.html"]') || document.createElement('a');
+          calendarLink.href = 'calendar.html';
+          calendarLink.textContent = 'Calendar';
+
+          var historyLink = nav.querySelector('a[href="history.html"]') || document.createElement('a');
+          historyLink.href = 'history.html';
+          historyLink.textContent = 'History';
+
+          var profileLink = nav.querySelector('a[href="log-in.html"]') || document.createElement('a');
+          profileLink.href = 'log-in.html';
+          profileLink.textContent = 'Profile';
+
+          var orderedLinks = [adminLink, calendarLink, historyLink, profileLink];
+
+          nav.querySelectorAll('a').forEach(function (link) {
+            link.style.display = 'none';
+            link.classList.remove('active');
+          });
+
+          orderedLinks.forEach(function (link) {
+            nav.appendChild(link);
+            link.style.display = '';
+
+            var href = (link.getAttribute('href') || '').trim().toLowerCase();
+            if (!href || href === '#') {
+              return;
+            }
+            if (window.location.pathname.toLowerCase().endsWith('/' + href) || window.location.pathname.toLowerCase().endsWith(href)) {
+              link.classList.add('active');
+            }
+          });
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function bookingCardHtml(booking, allowCancel) {
+        var status = booking.status || 'Pending';
+        var displayStatus = status === 'Done' ? 'Completed' : status;
+        var cancelInfo = '';
+        if (status === 'Pending') {
+          if (booking.canCancel) {
+            cancelInfo = '<p style="margin:0.35rem 0 0; color:#666; font-size:0.88rem;">You can reschedule or cancel this booking before the session starts.</p>';
+          } else if (booking.cancelDeadline) {
+            cancelInfo = '<p style="margin:0.35rem 0 0; color:#666; font-size:0.88rem;">Changes are closed after: ' + escapeHtml(formatHumanDate(booking.cancelDeadline)) + '</p>';
+          } else {
+            cancelInfo = '<p style="margin:0.35rem 0 0; color:#666; font-size:0.88rem;">Cancellation deadline unavailable for this booking.</p>';
+          }
+        }
+
+        var cancelButton = '';
+        if (allowCancel) {
+          cancelButton = '<button class="btn" type="button" data-cancel-booking="' + String(booking.id) + '" style="margin-top:0.6rem; background:#991b1b; color:#fff; border-color:#991b1b;">Cancel Booking</button>';
+        }
+
+        var rescheduleControls = '';
+        if (status === 'Pending' && booking.canReschedule) {
+          var sessionDate = booking.sessionAt ? new Date(booking.sessionAt) : null;
+          var dateValue = '';
+          var timeValue = '';
+          if (sessionDate && !Number.isNaN(sessionDate.getTime())) {
+            var y = sessionDate.getFullYear();
+            var m = String(sessionDate.getMonth() + 1).padStart(2, '0');
+            var d = String(sessionDate.getDate()).padStart(2, '0');
+            var hh = String(sessionDate.getHours()).padStart(2, '0');
+            var mm = String(sessionDate.getMinutes()).padStart(2, '0');
+            dateValue = y + '-' + m + '-' + d;
+            timeValue = hh + ':' + mm;
+          }
+
+          rescheduleControls =
+            '<div style="margin-top:0.6rem; display:grid; gap:0.45rem;">' +
+              '<button class="btn resched-btn" type="button" data-toggle-reschedule="' + String(booking.id) + '">Reschedule</button>' +
+              '<div data-reschedule-form="' + String(booking.id) + '" style="display:none; background:#fff; border:1px solid #d1d5db; border-radius:10px; padding:0.7rem;">' +
+                '<label style="display:block; font-size:0.82rem; color:#4b5563; margin-bottom:0.25rem;">New Date</label>' +
+                '<input type="date" data-reschedule-date="' + String(booking.id) + '" value="' + escapeHtml(dateValue) + '" style="width:100%; margin-bottom:0.45rem;">' +
+                '<label style="display:block; font-size:0.82rem; color:#4b5563; margin-bottom:0.25rem;">New Time</label>' +
+                '<input type="time" data-reschedule-time="' + String(booking.id) + '" value="' + escapeHtml(timeValue) + '" style="width:100%; margin-bottom:0.6rem;">' +
+                '<button class="btn btn-primary" type="button" data-save-reschedule="' + String(booking.id) + '">Save New Schedule</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var receiptBlock = '';
+        if (booking.payment) {
+          var payment = booking.payment;
+          var paymentMethod = (payment.method && payment.method.label) ? payment.method.label : '-';
+          var paymentAmount = Number(payment.amount || 0).toLocaleString('en-PH', {
+            style: 'currency',
+            currency: payment.currency || 'PHP'
+          });
+          var receiptNo = payment.receiptNo || ('RCPT-' + String(payment.id || '').padStart(6, '0'));
+          receiptBlock =
+            '<div style="margin-top:0.6rem; background:#ffffff; border:1px solid #d1d5db; border-radius:10px; padding:0.65rem; display:grid; gap:0.22rem;">' +
+              '<strong style="font-size:0.9rem;">Receipt Details</strong>' +
+              '<div style="font-size:0.84rem; color:#374151;">Receipt: ' + escapeHtml(receiptNo) + '</div>' +
+              '<div style="font-size:0.84rem; color:#374151;">Method: ' + escapeHtml(paymentMethod) + '</div>' +
+              '<div style="font-size:0.84rem; color:#374151;">Payment Type: ' + escapeHtml(payment.type || 'Full') + '</div>' +
+              '<div style="font-size:0.84rem; color:#374151;">Amount: ' + escapeHtml(paymentAmount) + '</div>' +
+              '<div style="font-size:0.84rem; color:#374151;">Status: ' + escapeHtml(payment.status || 'Pending') + '</div>' +
+              '<div style="font-size:0.84rem; color:#374151;">Reference: ' + escapeHtml(payment.referenceNo || '-') + '</div>' +
+            '</div>';
+        }
+
+        return (
+          '<article style="background:#f8fafc; border:1px solid #e5e7eb; border-radius:12px; padding:0.9rem;">' +
+            '<div style="display:flex; justify-content:space-between; gap:0.8rem; align-items:center;">' +
+              '<strong style="font-size:0.98rem;">' + escapeHtml(booking.type) + ' - ' + escapeHtml(booking.package || 'Standard') + '</strong>' +
+              '<span style="font-size:0.82rem; padding:0.2rem 0.55rem; border-radius:999px; background:#111827; color:#fff;">' + escapeHtml(displayStatus) + '</span>' +
+            '</div>' +
+            '<p style="margin:0.45rem 0 0; color:#374151; font-size:0.9rem;">' + escapeHtml(booking.date) + ' at ' + escapeHtml(booking.time) + '</p>' +
+            cancelInfo +
+            receiptBlock +
+            cancelButton +
+            rescheduleControls +
+          '</article>'
+        );
+      }
+
+      function toLongDateLabel(dateValue) {
+        if (!dateValue) {
+          return '';
+        }
+
+        var parsed = new Date(dateValue + 'T12:00:00');
+        if (Number.isNaN(parsed.getTime())) {
+          return '';
+        }
+
+        return parsed.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+
+      function toTimeLabel(timeValue) {
+        if (!timeValue || !/^\d{2}:\d{2}$/.test(timeValue)) {
+          return '';
+        }
+
+        var parts = timeValue.split(':');
+        var hour = Number(parts[0]);
+        var minute = Number(parts[1]);
+        if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
+          return '';
+        }
+
+        var suffix = hour >= 12 ? 'PM' : 'AM';
+        var displayHour = hour % 12;
+        if (displayHour === 0) {
+          displayHour = 12;
+        }
+        return String(displayHour) + ':' + String(minute).padStart(2, '0') + ' ' + suffix;
+      }
+
+      async function loadBookingHistory() {
+        var pendingList = document.getElementById('pending-bookings-list');
+        var cancelledList = document.getElementById('cancelled-bookings-list');
+        var historyList = document.getElementById('booking-history-list');
+        var pendingEmpty = document.getElementById('pending-booking-empty');
+        var cancelledEmpty = document.getElementById('cancelled-booking-empty');
+        var historyEmpty = document.getElementById('booking-history-empty');
+        var bookingError = document.getElementById('profile-booking-error');
+
+        if (bookingError) {
+          bookingError.style.display = 'none';
+          bookingError.textContent = '';
+        }
+
+        try {
+          var res = await apiFetch('api/my-bookings.php');
+          var data = await res.json();
+
+          if (!res.ok || !data.ok) {
+            throw new Error((data && data.error) || 'Unable to load booking history.');
+          }
+
+          var pending = Array.isArray(data.pendingBookings) ? data.pendingBookings : [];
+          var history = Array.isArray(data.historyBookings) ? data.historyBookings : [];
+          var cancelled = Array.isArray(data.cancelledBookings)
+            ? data.cancelledBookings
+            : history.filter(function (booking) { return String(booking.status) === 'Cancelled'; });
+
+          pendingList.innerHTML = pending.map(function (booking) {
+            return bookingCardHtml(booking, !!booking.canCancel);
+          }).join('');
+          cancelledList.innerHTML = cancelled.map(function (booking) {
+            return bookingCardHtml(booking, false);
+          }).join('');
+          historyList.innerHTML = history.map(function (booking) {
+            return bookingCardHtml(booking, false);
+          }).join('');
+
+          pendingEmpty.style.display = pending.length ? 'none' : 'block';
+          cancelledEmpty.style.display = cancelled.length ? 'none' : 'block';
+          historyEmpty.style.display = history.length ? 'none' : 'block';
+        } catch (err) {
+          pendingList.innerHTML = '';
+          cancelledList.innerHTML = '';
+          historyList.innerHTML = '';
+          pendingEmpty.style.display = 'none';
+          cancelledEmpty.style.display = 'none';
+          historyEmpty.style.display = 'none';
+          if (bookingError) {
+            bookingError.textContent = err.message || 'Unable to load booking history.';
+            bookingError.style.display = 'block';
+          }
+        }
+      }
+
+      async function cancelBooking(bookingId) {
+        var bookingError = document.getElementById('profile-booking-error');
+        if (bookingError) {
+          bookingError.style.display = 'none';
+          bookingError.textContent = '';
+        }
+
+        try {
+          var res = await apiFetch('api/my-bookings.php', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number(bookingId) })
+          });
+          var data = await res.json();
+
+          if (!res.ok || !data.ok) {
+            throw new Error((data && data.error) || 'Unable to cancel booking.');
+          }
+
+          await loadBookingHistory();
+        } catch (err) {
+          if (bookingError) {
+            bookingError.textContent = err.message || 'Unable to cancel booking.';
+            bookingError.style.display = 'block';
+          }
+        }
+      }
+
+      async function rescheduleBooking(bookingId, dateValue, timeValue) {
+        var bookingError = document.getElementById('profile-booking-error');
+        if (bookingError) {
+          bookingError.style.display = 'none';
+          bookingError.textContent = '';
+        }
+
+        var dateLabel = toLongDateLabel(dateValue);
+        var timeLabel = toTimeLabel(timeValue);
+        if (!dateLabel || !timeLabel) {
+          if (bookingError) {
+            bookingError.textContent = 'Please provide a valid new date and time.';
+            bookingError.style.display = 'block';
+          }
+          return;
+        }
+
+        try {
+          var res = await apiFetch('api/my-bookings.php', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: Number(bookingId),
+              action: 'reschedule',
+              date: dateLabel,
+              time: timeLabel
+            })
+          });
+          var data = await res.json();
+
+          if (!res.ok || !data.ok) {
+            throw new Error((data && data.error) || 'Unable to reschedule booking.');
+          }
+
+          await loadBookingHistory();
+        } catch (err) {
+          if (bookingError) {
+            bookingError.textContent = err.message || 'Unable to reschedule booking.';
+            bookingError.style.display = 'block';
+          }
+        }
+      }
+
+      function showProfile(owner) {
+        loginPanel.style.display = 'none';
+        signupPanel.style.display = 'none';
+        profilePanel.style.display = 'block';
+        var verifyCodePanel = document.getElementById('verify-code-panel');
+        if (verifyCodePanel) {
+          verifyCodePanel.style.display = 'none';
+        }
+        if (owner && owner.is_admin) {
+          setAdminNavLinks();
+        } else {
+          setNavProfileLink();
+        }
+        
+        document.getElementById('profile-email').textContent = owner.email;
+        // Format created_at date
+        if (owner.created_at) {
+          var date = new Date(owner.created_at);
+          document.getElementById('profile-date').textContent = date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+        }
+
+        loadBookingHistory();
+      }
+
+      // Sign up link
+      signupLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        showSignupForm();
+      });
+
+      // Login link
+      loginLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        showLoginForm();
+      });
+
+      // Back to login link from verification panel
+      var backToLoginLink = document.getElementById('back-to-login-link');
+      if (backToLoginLink) {
+        backToLoginLink.addEventListener('click', function (e) {
+          e.preventDefault();
+          showLoginForm();
+        });
+      }
+
+      // Resend verification code
+      var resendCodeBtn = document.getElementById('resend-code-btn');
+      if (resendCodeBtn) {
+        resendCodeBtn.addEventListener('click', async function () {
+          var verifyEmailInput = document.getElementById('verify-email');
+          var verifyCodeErrorEl = document.getElementById('verify-code-error');
+          var verifyCodeSuccessEl = document.getElementById('verify-code-success');
+          var email = verifyEmailInput ? verifyEmailInput.value.trim() : '';
+
+          if (!email) {
+            if (verifyCodeErrorEl) {
+              verifyCodeErrorEl.textContent = 'Enter your email first before resending the code.';
+              verifyCodeErrorEl.style.display = 'block';
+            }
+            return;
+          }
+
+          if (verifyCodeErrorEl) {
+            verifyCodeErrorEl.style.display = 'none';
+            verifyCodeErrorEl.textContent = '';
+          }
+          if (verifyCodeSuccessEl) {
+            verifyCodeSuccessEl.style.display = 'none';
+            verifyCodeSuccessEl.textContent = '';
+          }
+
+          resendCodeBtn.disabled = true;
+          resendCodeBtn.textContent = 'Resending...';
+
+          try {
+            var res = await apiFetch('api/resend-verification.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email })
+            });
+            var raw = await res.text();
+            var data;
+            try {
+              data = JSON.parse(raw);
+            } catch (parseErr) {
+              throw new Error('Server returned non-JSON response from resend API.');
+            }
+
+            if (!res.ok || !data.ok) {
+              throw new Error((data && data.error) || 'Unable to resend code');
+            }
+
+            if (data.verification_code) {
+              alert('Your new verification code is:\n\n' + data.verification_code + '\n\nCopy this code and paste it below.');
+            }
+
+            if (verifyCodeSuccessEl) {
+              verifyCodeSuccessEl.textContent = 'Verification code resent. Check your email or use the code shown in the alert.';
+              verifyCodeSuccessEl.style.display = 'block';
+            }
+          } catch (err) {
+            if (verifyCodeErrorEl) {
+              verifyCodeErrorEl.textContent = err.message || 'Unable to resend code';
+              verifyCodeErrorEl.style.display = 'block';
+            }
+          } finally {
+            resendCodeBtn.disabled = false;
+            resendCodeBtn.textContent = 'Resend code';
+          }
+        });
+      }
+
+      // Logout button
+      logoutBtn.addEventListener('click', async function () {
+        try {
+          await apiFetch('api/logout.php', { method: 'POST' });
+          window.location.href = 'index.html';
+        } catch (err) {
+          alert('Logout failed: ' + err.message);
+        }
+      });
+
+      // Login form handler
+      var loginForm = document.getElementById('owner-login-form');
+      if (loginForm) {
+        var loginErrorEl = document.getElementById('login-error');
+
+        loginForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (loginErrorEl) {
+            loginErrorEl.style.display = 'none';
+            loginErrorEl.textContent = '';
+          }
+
+          var payload = {
+            email: loginForm.email.value.trim(),
+            password: loginForm.password.value
+          };
+
+          try {
+            var res = await apiFetch('api/login.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            var raw = await res.text();
+            var data;
+            try {
+              data = JSON.parse(raw);
+            } catch (parseErr) {
+              throw new Error('Server returned non-JSON response from login API. Run this site with PHP server (not Live Server).');
+            }
+
+            if (!res.ok || !data.ok) {
+              throw new Error((data && data.error) || 'Login failed');
+            }
+
+            showProfile(data.owner || { email: payload.email });
+          } catch (err) {
+            if (loginErrorEl) {
+              loginErrorEl.textContent = err.message || 'Unable to log in';
+              loginErrorEl.style.display = 'block';
+            }
+          }
+        });
+      }
+
+      // Signup form handler
+      var signupForm = document.getElementById('owner-signup-form');
+      if (signupForm) {
+        var signupErrorEl = document.getElementById('signup-error');
+
+        signupForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (signupSuccessEl) {
+            signupSuccessEl.style.display = 'none';
+            signupSuccessEl.textContent = '';
+          }
+          if (signupErrorEl) {
+            signupErrorEl.style.display = 'none';
+            signupErrorEl.textContent = '';
+          }
+
+          var payload = {
+            email: signupForm.email.value.trim(),
+            password: signupForm.password.value
+          };
+
+          try {
+            var res = await apiFetch('api/signup.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            var raw = await res.text();
+            var data;
+            try {
+              data = JSON.parse(raw);
+            } catch (parseErr) {
+              throw new Error('Server returned non-JSON response from signup API. Run this site with PHP server (not Live Server).');
+            }
+
+            if (!res.ok || !data.ok) {
+              throw new Error((data && data.error) || 'Sign up failed');
+            }
+
+            signupForm.reset();
+            
+            // Show code in alert if it was returned
+            if (data.verification_code) {
+              alert('Your verification code is:\n\n' + data.verification_code + '\n\nCopy this code and paste it below.');
+            }
+
+            if (signupSuccessEl) {
+              signupSuccessEl.textContent = 'Check your email to confirm your account, then verify it below.';
+              signupSuccessEl.style.display = 'block';
+            }
+            // Auto-show verification panel and pre-fill email
+            var verifyCodePanel = document.getElementById('verify-code-panel');
+            var verifyEmailInput = document.getElementById('verify-email');
+            if (verifyCodePanel && verifyEmailInput) {
+              verifyEmailInput.value = payload.email;
+              loginPanel.style.display = 'none';
+              signupPanel.style.display = 'none';
+              verifyCodePanel.style.display = 'block';
+            }
+          } catch (err) {
+            if (signupErrorEl) {
+              signupErrorEl.textContent = err.message || 'Unable to sign up';
+              signupErrorEl.style.display = 'block';
+            }
+          }
+        });
+      }
+
+      // Verification code form handler
+      var verifyCodeForm = document.getElementById('verify-code-form');
+      if (verifyCodeForm) {
+        var verifyCodeErrorEl = document.getElementById('verify-code-error');
+        var verifyCodeSuccessEl = document.getElementById('verify-code-success');
+        var verifyCodePanel = document.getElementById('verify-code-panel');
+
+        verifyCodeForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (verifyCodeErrorEl) {
+            verifyCodeErrorEl.style.display = 'none';
+            verifyCodeErrorEl.textContent = '';
+          }
+          if (verifyCodeSuccessEl) {
+            verifyCodeSuccessEl.style.display = 'none';
+            verifyCodeSuccessEl.textContent = '';
+          }
+
+          var payload = {
+            email: verifyCodeForm.email.value.trim(),
+            code: verifyCodeForm.code.value.trim()
+          };
+
+          try {
+            var res = await apiFetch('api/verify-email.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            var raw = await res.text();
+            var data;
+            try {
+              data = JSON.parse(raw);
+            } catch (parseErr) {
+              throw new Error('Server returned non-JSON response from verify API.');
+            }
+
+            if (!res.ok || !data.ok) {
+              throw new Error((data && data.error) || 'Verification failed');
+            }
+
+            // Auto-redirect to home after successful verification
+            if (data.redirect) {
+              setTimeout(function () {
+                window.location.href = data.redirect;
+              }, 500);
+            } else {
+              // Fallback to home if no redirect provided
+              setTimeout(function () {
+                window.location.href = 'index.html';
+              }, 500);
+            }
+          } catch (err) {
+            if (verifyCodeErrorEl) {
+              verifyCodeErrorEl.textContent = err.message || 'Verification failed';
+              verifyCodeErrorEl.style.display = 'block';
+            }
+          }
+        });
+      }
+
+      profilePanel.addEventListener('click', function (event) {
+        var toggleButton = event.target.closest('[data-toggle-reschedule]');
+        if (toggleButton) {
+          event.preventDefault();
+          var toggleBookingId = toggleButton.getAttribute('data-toggle-reschedule');
+          var form = profilePanel.querySelector('[data-reschedule-form="' + toggleBookingId + '"]');
+          if (form) {
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+          }
+          return;
+        }
+
+        var saveButton = event.target.closest('[data-save-reschedule]');
+        if (saveButton) {
+          event.preventDefault();
+          var saveBookingId = saveButton.getAttribute('data-save-reschedule');
+          if (!saveBookingId) {
+            return;
+          }
+
+          var dateInput = profilePanel.querySelector('[data-reschedule-date="' + saveBookingId + '"]');
+          var timeInput = profilePanel.querySelector('[data-reschedule-time="' + saveBookingId + '"]');
+          rescheduleBooking(saveBookingId, dateInput ? dateInput.value : '', timeInput ? timeInput.value : '');
+          return;
+        }
+
+        var button = event.target.closest('[data-cancel-booking]');
+        if (!button) {
+          return;
+        }
+
+        event.preventDefault();
+        var bookingId = button.getAttribute('data-cancel-booking');
+        if (!bookingId) {
+          return;
+        }
+
+        cancelBooking(bookingId);
+      });
+
+      // Check session on page load
+      checkSession();
+    }());
+  </script>
+  <script src="nav-auth.js"></script>
+</body>
+</html>

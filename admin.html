@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html.admin-lock body {
+      visibility: hidden;
+    }
+  </style>
+  <script>
+    document.documentElement.classList.add('admin-lock');
+    var preferredBase = '';
+    try {
+      preferredBase = (window.localStorage.getItem('apiBaseUrl') || '').trim();
+    } catch (e) {
+      preferredBase = '';
+    }
+    var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    var onPhpServer = isLocalHost && window.location.port === '8000';
+    var onApacheLocalhost = isLocalHost && (!window.location.port || window.location.port === '80' || window.location.port === '443');
+    var apiSessionUrl = 'api/session.php';
+    if (onPhpServer) {
+      apiSessionUrl = 'api/session.php';
+    } else if (onApacheLocalhost) {
+      apiSessionUrl = 'api/session.php';
+    } else if (preferredBase) {
+      apiSessionUrl = preferredBase.replace(/\/+$/, '') + '/api/session.php';
+    } else if (isLocalHost) {
+      apiSessionUrl = 'http://127.0.0.1:8000/api/session.php';
+    }
+    var apiCredentials = onPhpServer ? 'same-origin' : 'include';
+    fetch(apiSessionUrl, { credentials: apiCredentials })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var isAdmin = !!(data && data.authenticated && data.owner && data.owner.is_admin);
+        if (!isAdmin) {
+          window.location.replace('log-in.html');
+          return;
+        }
+        document.documentElement.classList.remove('admin-lock');
+      })
+      .catch(function () {
+        window.location.replace('log-in.html');
+      });
+  </script>
+</head>
+<body class="admin-page">
+ 
+    <header>
+      <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+      <nav data-auth-state="pending">
+        <a class="active" href="admin.html">Dashboard</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="history.html">History</a>
+        <a id="admin-profile-link" href="log-in.html">Profile</a>
+      </nav>
+    </header>
+    
+ <div class="page-wrap gap">
+
+
+    <main class="card fade-up">
+      <p class="kicker">Booking Management</p>
+      <h1>Admin Dashboard</h1>
+      <p>Manage bookings, customers, and track booking status in one place.</p>
+
+      <!-- Dashboard Metrics -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 2rem 0; padding: 1.5rem; background: #f9f9f9; border-radius: 8px;">
+        <div style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: bold; color: #333;" id="stat-total">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Total Bookings</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: bold; color: #ff9800;" id="stat-pending">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Pending</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: bold; color: #4caf50;" id="stat-confirmed">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Confirmed</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: bold; color: #2196f3;" id="stat-done">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Completed</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: bold; color: #f44336;" id="stat-cancelled">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Cancelled</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: bold; color: #9c27b0;" id="stat-customers">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Customers</div>
+        </div>
+      </div>
+
+      <!-- Search and Filter Controls -->
+      <div style="display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap;">
+        <input type="text" id="search-input" placeholder="Search by name, email, or phone..." style="flex: 1; min-width: 200px; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+        <select id="status-filter" style="padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+        </select>
+        <input type="date" id="date-filter" style="padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+        <button class="btn" type="button" id="apply-filters">Apply Filters</button>
+        <button class="btn" type="button" id="reset-filters">Reset</button>
+      </div>
+
+      <div class="admin-toolbar">
+        <button class="btn" type="button" id="jump-history">View History</button>
+        <button class="btn btn-danger" type="button" id="clear-all-bookings">Clear All</button>
+      </div>
+
+      <h2 style="margin-top:1.4rem;">Bookings</h2>
+      <section id="bookings-list" class="admin-list"></section>
+
+    </main>
+
+    <p class="footnote">Statuses are saved securely. All bookings are encrypted in the database.</p>
+  </div>
+
+  <script src="app.js"></script>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>0994469582</p>
+        </div>
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+  <script src="nav-auth.js"></script>
+</body>
+</html>

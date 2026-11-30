@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Calendar</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html.admin-lock body {
+      visibility: hidden;
+    }
+  </style>
+  <script>
+    document.documentElement.classList.add('admin-lock');
+    var preferredBase = '';
+    try {
+      preferredBase = (window.localStorage.getItem('apiBaseUrl') || '').trim();
+    } catch (e) {
+      preferredBase = '';
+    }
+    var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    var onPhpServer = isLocalHost && window.location.port === '8000';
+    var onApacheLocalhost = isLocalHost && (!window.location.port || window.location.port === '80' || window.location.port === '443');
+    var apiSessionUrl = 'api/session.php';
+    if (onPhpServer) {
+      apiSessionUrl = 'api/session.php';
+    } else if (onApacheLocalhost) {
+      apiSessionUrl = 'api/session.php';
+    } else if (preferredBase) {
+      apiSessionUrl = preferredBase.replace(/\/+$/, '') + '/api/session.php';
+    } else if (isLocalHost) {
+      apiSessionUrl = 'http://127.0.0.1:8000/api/session.php';
+    }
+    var apiCredentials = onPhpServer ? 'same-origin' : 'include';
+    fetch(apiSessionUrl, { credentials: apiCredentials })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var isAdmin = !!(data && data.authenticated && data.owner && data.owner.is_admin);
+        if (!isAdmin) {
+          window.location.replace('log-in.html');
+          return;
+        }
+        document.documentElement.classList.remove('admin-lock');
+      })
+      .catch(function () {
+        window.location.replace('log-in.html');
+      });
+  </script>
+</head>
+<body class="admin-page">
+  <header>
+    <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+    <nav data-auth-state="pending">
+      <a href="admin.html">Dashboard</a>
+      <a class="active" href="calendar.html">Calendar</a>
+      <a href="history.html">History</a>
+      <a id="calendar-profile-link" href="log-in.html">Profile</a>
+    </nav>
+  </header>
+
+  <div class="page-wrap gap">
+    <main class="card fade-up admin-calendar-card">
+      <p class="kicker">Booking Timeline</p>
+      <h1>Booking Calendar</h1>
+      <p>Track pending, upcoming, and already done bookings by day.</p>
+
+      <div class="admin-toolbar" style="margin-bottom:1rem;">
+        <a class="btn" href="admin.html">Back to Dashboard</a>
+      </div>
+
+      <div class="admin-calendar-legend" aria-label="Booking status legend">
+        <span><i class="dot pending"></i>Pending</span>
+        <span><i class="dot upcoming"></i>Upcoming</span>
+        <span><i class="dot done"></i>Already Done</span>
+      </div>
+
+      <section class="admin-calendar-wrap" aria-label="Admin booking calendar">
+        <div class="admin-calendar-nav">
+          <button class="cal-nav-btn" id="admin-cal-prev" type="button" aria-label="Previous month">&#8249;</button>
+          <strong id="admin-cal-label">Month Year</strong>
+          <button class="cal-nav-btn" id="admin-cal-next" type="button" aria-label="Next month">&#8250;</button>
+        </div>
+
+        <div class="admin-calendar-grid" id="admin-cal-grid"></div>
+      </section>
+
+      <section class="admin-day-panel" aria-label="Bookings on selected day">
+        <h2 id="admin-day-title">Select a date</h2>
+        <div id="admin-day-list" class="admin-day-list">
+          <p class="admin-day-empty">Pick a day to view bookings.</p>
+        </div>
+      </section>
+    </main>
+
+    <p class="footnote">Calendar updates from your live bookings database.</p>
+  </div>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>09944695822</p>
+        </div>
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+
+  <script src="nav-auth.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>

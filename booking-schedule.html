@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Pick a Date</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="book-now-page">
+  <header>
+      <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+      <nav data-auth-state="pending">
+        <a href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="fromo.html">Promo</a>
+        <a class="active" href="book-now.html">Book Now</a>
+        <a href="admin.html">Dashboard</a>
+        <a href="log-in.html">Log In</a>
+      </nav>
+  </header>
+
+  <div class="page-wrap">
+
+    <main class="card fade-up">
+      <p class="kicker" id="session-kicker">Session</p>
+      <h1>Pick your date &amp; time</h1>
+      <p>Select any available day below. Saturdays and Sundays are closed. Then choose your preferred time slot.</p>
+
+      <!-- Calendar -->
+      <div class="cal-wrap">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" id="prev-month" onclick="changeMonth(-1)">&#8249;</button>
+          <span class="cal-month-label" id="cal-month-label"></span>
+          <button class="cal-nav-btn" id="next-month" onclick="changeMonth(1)">&#8250;</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div style="margin-top:1.35rem;">
+        <strong style="display:block; margin-bottom:0.55rem; font-size:0.95rem;">Choose a promo add-on (optional)</strong>
+        <div class="promo-grid" id="promo-grid">
+          <button type="button" class="promo-tile" data-promo="Photobooth">
+            <span class="promo-name">Photobooth</span>
+            <span class="promo-copy">Basic photobooth setup, 2hr session</span>
+            <span class="promo-price">P2,500</span>
+          </button>
+          <button type="button" class="promo-tile" data-promo="Photobooth Plus Photographer">
+            <span class="promo-name">Photobooth + Photographer</span>
+            <span class="promo-copy">2-hour event booking + same-day preview gallery</span>
+            <span class="promo-price">P5,500</span>
+          </button>
+          <button type="button" class="promo-tile" data-promo="Magnetic Photobooth">
+            <span class="promo-name">Magnetic Photobooth</span>
+            <span class="promo-copy">Photobooth with magnetic print keepsakes</span>
+            <span class="promo-price">P3,500</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Time picker – appears after date is chosen -->
+      <div id="time-section" style="display:none; margin-top:1.6rem;">
+        <strong style="display:block; margin-bottom:0.5rem; font-size:0.95rem;">Choose a time</strong>
+        <div class="time-slots">
+          <button class="time-slot" data-time="8:00 AM" onclick="selectTime(this,'8:00 AM')">8:00 AM</button>
+          <button class="time-slot" data-time="9:00 AM" onclick="selectTime(this,'9:00 AM')">9:00 AM</button>
+          <button class="time-slot" data-time="10:00 AM" onclick="selectTime(this,'10:00 AM')">10:00 AM</button>
+          <button class="time-slot" data-time="11:00 AM" onclick="selectTime(this,'11:00 AM')">11:00 AM</button>
+          <button class="time-slot" data-time="1:00 PM" onclick="selectTime(this,'1:00 PM')">1:00 PM</button>
+          <button class="time-slot" data-time="2:00 PM" onclick="selectTime(this,'2:00 PM')">2:00 PM</button>
+          <button class="time-slot" data-time="3:00 PM" onclick="selectTime(this,'3:00 PM')">3:00 PM</button>
+          <button class="time-slot" data-time="4:00 PM" onclick="selectTime(this,'4:00 PM')">4:00 PM</button>
+          <button class="time-slot" data-time="5:00 PM" onclick="selectTime(this,'5:00 PM')">5:00 PM</button>
+        </div>
+      </div>
+
+      <!-- Next button – appears after date + time are chosen -->
+      <div id="next-btn-wrap" style="display:none; margin-top:1.6rem;">
+        <a class="btn btn-primary" id="next-btn" href="#">Next: Your Details &rarr;</a>
+      </div>
+    </main>
+
+    <p class="footnote">Weekends are closed. Past dates are unavailable.</p>
+  </div>
+
+  <script>
+    var params = new URLSearchParams(location.search);
+    var sessionType = params.get('type') || 'Session';
+    var selectedPackage = params.get('package') || 'Standard';
+    var selectedPromo = params.get('promo') || '';
+    document.getElementById('session-kicker').textContent = sessionType + ' Session';
+
+    var MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+    var DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    var viewDate = new Date();
+    viewDate.setDate(1);
+    var selectedDate = null;
+    var selectedTime = null;
+
+    function parseSlotMinutes(timeLabel) {
+      var match = String(timeLabel || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (!match) {
+        return null;
+      }
+
+      var hour = Number(match[1]) % 12;
+      var minute = Number(match[2]);
+      var suffix = match[3].toUpperCase();
+
+      if (suffix === 'PM') {
+        hour += 12;
+      }
+
+      return (hour * 60) + minute;
+    }
+
+    function hasAvailableTimes(date) {
+      if (!(date instanceof Date)) {
+        return false;
+      }
+
+      var now = new Date();
+      var isToday = date.toDateString() === now.toDateString();
+      var nowMinutes = (now.getHours() * 60) + now.getMinutes();
+      var slots = document.querySelectorAll('.time-slot');
+
+      for (var i = 0; i < slots.length; i++) {
+        var label = (slots[i].getAttribute('data-time') || slots[i].textContent || '').trim();
+        var slotMinutes = parseSlotMinutes(label);
+        if (slotMinutes === null) {
+          continue;
+        }
+
+        if (!isToday || slotMinutes > nowMinutes) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function updateTimeSlotAvailability() {
+      if (!selectedDate) {
+        return;
+      }
+
+      var now = new Date();
+      var isToday = selectedDate.toDateString() === now.toDateString();
+      var nowMinutes = (now.getHours() * 60) + now.getMinutes();
+
+      document.querySelectorAll('.time-slot').forEach(function (slot) {
+        var label = (slot.getAttribute('data-time') || slot.textContent || '').trim();
+        var slotMinutes = parseSlotMinutes(label);
+        var isAvailable = !isToday || (slotMinutes !== null && slotMinutes > nowMinutes);
+
+        slot.style.display = isAvailable ? '' : 'none';
+        slot.disabled = !isAvailable;
+        slot.classList.toggle('disabled', !isAvailable);
+
+        if (!isAvailable && selectedTime === label) {
+          selectedTime = null;
+          slot.classList.remove('selected');
+          document.getElementById('next-btn-wrap').style.display = 'none';
+        }
+      });
+    }
+
+    function syncPromoSelection() {
+      document.querySelectorAll('.promo-tile').forEach(function (tile) {
+        tile.classList.remove('selected');
+      });
+      if (!selectedPromo) return;
+      var activeTile = document.querySelector('.promo-tile[data-promo="' + selectedPromo + '"]');
+      if (activeTile) activeTile.classList.add('selected');
+    }
+
+    function selectPromo(tile, promoName) {
+      if (selectedPromo === promoName) {
+        selectedPromo = '';
+      } else {
+        selectedPromo = promoName;
+      }
+      syncPromoSelection();
+      updateNextBtn();
+    }
+
+    function renderCalendar() {
+      var year  = viewDate.getFullYear();
+      var month = viewDate.getMonth();
+      document.getElementById('cal-month-label').textContent = MONTHS[month] + ' ' + year;
+
+      var firstDay    = new Date(year, month, 1).getDay();
+      var daysInMonth = new Date(year, month + 1, 0).getDate();
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+
+      var grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      // Day header row
+      DAYS.forEach(function(d, i) {
+        var hdr = document.createElement('div');
+        hdr.className = 'cal-day-hdr' + ((i === 0 || i === 6) ? ' weekend-hdr' : '');
+        hdr.textContent = d;
+        grid.appendChild(hdr);
+      });
+
+      // Leading empty cells
+      for (var i = 0; i < firstDay; i++) {
+        var empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      // Day cells
+      for (var d = 1; d <= daysInMonth; d++) {
+        var date     = new Date(year, month, d);
+        var dayOfWeek = date.getDay();
+        var isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        var isPast   = date < today;
+        var noSlotsLeft = !isWeekend && !isPast && !hasAvailableTimes(date);
+        var btn      = document.createElement('button');
+        btn.textContent = d;
+
+        if (isWeekend || isPast || noSlotsLeft) {
+          btn.className = 'cal-day disabled' + (isWeekend ? ' weekend' : '');
+          btn.disabled  = true;
+          if (isWeekend) btn.title = 'Closed on weekends';
+          if (noSlotsLeft) btn.title = 'No available hours left for this day';
+        } else {
+          btn.className = 'cal-day';
+          (function (dt, el) {
+            el.onclick = function () { selectDate(dt, el); };
+          }(date, btn));
+        }
+
+        if (selectedDate && date.toDateString() === selectedDate.toDateString()) {
+          btn.className += ' selected';
+        }
+
+        grid.appendChild(btn);
+      }
+
+      // Disable prev-month button when already on current month
+      var now = new Date();
+      document.getElementById('prev-month').disabled =
+        year === now.getFullYear() && month <= now.getMonth();
+    }
+
+    function selectDate(date, el) {
+      selectedDate = date;
+      document.querySelectorAll('#cal-grid .cal-day.selected').forEach(function (d) {
+        d.classList.remove('selected');
+      });
+      el.classList.add('selected');
+
+      // Reset time selection when date changes
+      selectedTime = null;
+      document.querySelectorAll('.time-slot.selected').forEach(function (t) {
+        t.classList.remove('selected');
+      });
+      document.getElementById('time-section').style.display = 'block';
+      document.getElementById('next-btn-wrap').style.display = 'none';
+      updateTimeSlotAvailability();
+      document.getElementById('time-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function selectTime(el, time) {
+      if (el.disabled) {
+        return;
+      }
+      selectedTime = time;
+      document.querySelectorAll('.time-slot.selected').forEach(function (t) {
+        t.classList.remove('selected');
+      });
+      el.classList.add('selected');
+      updateNextBtn();
+    }
+
+    function changeMonth(dir) {
+      viewDate.setMonth(viewDate.getMonth() + dir);
+      renderCalendar();
+    }
+
+    function updateNextBtn() {
+      if (selectedDate && selectedTime) {
+        var wrap    = document.getElementById('next-btn-wrap');
+        var dateStr = selectedDate.toLocaleDateString('en-US', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+        var p = new URLSearchParams({
+          type: sessionType,
+          package: selectedPackage,
+          promo: selectedPromo,
+          date: dateStr,
+          time: selectedTime
+        });
+        document.getElementById('next-btn').href = 'booking-details.html?' + p.toString();
+        wrap.style.display = 'block';
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    document.querySelectorAll('.promo-tile').forEach(function (tile) {
+      tile.addEventListener('click', function () {
+        selectPromo(tile, tile.getAttribute('data-promo') || '');
+      });
+    });
+
+    syncPromoSelection();
+    renderCalendar();
+  </script>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>0994469582</p>
+        </div>
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+  <script src="nav-auth.js"></script>
+</body>
+</html>

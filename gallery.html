@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Gallery</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var granted = false;
+      var fromIndexReferrer = document.referrer && /\/index\.html(\?|$)/i.test(document.referrer);
+      try {
+        granted = sessionStorage.getItem('gallery_access_granted') === '1';
+        if (!granted && fromIndexReferrer) {
+          sessionStorage.setItem('gallery_access_granted', '1');
+          granted = true;
+        }
+      } catch (err) {
+        granted = false;
+      }
+
+      if (!granted && !fromIndexReferrer) {
+        window.location.replace('index.html');
+      }
+    }());
+  </script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+    <nav data-auth-state="pending">
+      <a href="index.html">Home</a>
+      <a href="faq.html">FAQ</a>
+      <a href="fromo.html">Promo</a>
+      <a href="book-now.html">Book Now</a>
+      <a href="admin.html">Dashboard</a>
+      <a href="log-in.html">Log In</a>
+    </nav>
+  </header>
+
+  <div class="page-wrap gallery-page-wrap">
+    <main class="card fade-up">
+      <p class="kicker">Private Gallery</p>
+      <h1>Captured Moments</h1>
+      <p>Explore a full page of highlights from recent sessions.</p>
+
+      <section class="hidden-gallery-wall" aria-label="Photo wall">
+        <img src="img/BG1.jpg" alt="Gallery photo 1">
+        <img src="img/BG2.jpg" alt="Gallery photo 2">
+        <img src="img/BG3.jpg" alt="Gallery photo 3">
+        <img src="img/BG7.jpg" alt="Gallery photo 4">
+        <img src="img/BG5.jpg" alt="Gallery photo 5">
+        <img src="img/BG6.jpg" alt="Gallery photo 6">
+        <img src="img/BG10.jpg" alt="Gallery photo 7">
+        <img src="img/BG8.jpg" alt="Gallery photo 8">
+        <img src="img/BG9.jpg" alt="Gallery photo 9">
+        <img src="img/BG4.jpg" alt="Gallery photo 10">
+        <img src="img/BG11.jpg" alt="Gallery photo 11">
+        <img src="img/BG12.jpg" alt="Gallery photo 12">
+        <img src="img/BG13.jpg" alt="Gallery photo 13">
+        <img src="img/BG14.jpg" alt="Gallery photo 14">
+        <img src="img/BG15.jpg" alt="Gallery photo 15">
+        <img src="img/BG16.jpg" alt="Gallery photo 16">
+        <img src="img/BG17.jpg" alt="Gallery photo 17">
+        <img src="img/BG18.jpg" alt="Gallery photo 18">
+        <img src="img/BG19.jpg" alt="Gallery photo 19">
+        <img src="img/BG20.jpg" alt="Gallery photo 20">
+        <img src="img/BG21.jpg" alt="Gallery photo 21">
+        <img src="img/BG22.jpg" alt="Gallery photo 22">
+        <img src="img/BG23.jpg" alt="Gallery photo 23">
+        <img src="img/BG24.jpg" alt="Gallery photo 24">
+        <img src="img/BG25.jpg" alt="Gallery photo 25">
+        <img src="img/BG26.jpg" alt="Gallery photo 26">
+        <img src="img/BG27.jpg" alt="Gallery photo 27">
+        <img src="img/BG28.jpg" alt="Gallery photo 28">
+        <img src="img/BG29.jpg" alt="Gallery photo 29">
+        <img src="img/BG30.jpg" alt="Gallery photo 30">
+        <img src="img/BG31.jpg" alt="Gallery photo 31">
+        <img src="img/BG32.jpg" alt="Gallery photo 32">
+        <img src="img/BG33.jpg" alt="Gallery photo 33">
+
+      </section>
+    </main>
+
+    <p class="footnote">Return to <a href="index.html">Home</a> any time.</p>
+  </div>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>0994469582</p>
+        </div>
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+
+  <script src="nav-auth.js"></script>
+</body>
+</html>

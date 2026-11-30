@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Home</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+    <header>
+      <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+      <nav data-auth-state="pending">
+        
+        <a class="active" href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="fromo.html">Promo</a>
+        <a href="book-now.html">Book Now</a>
+        <a href="admin.html">Dashboard</a>
+        <a href="log-in.html">Log In</a>
+      </nav>
+    </header>
+<div class="page-wrap">
+    <a class="diagonal-image" href="book-now.html" aria-label="Go to Book Now page">
+      <img class="banner-image banner-image-left" src="img/BG35.jpg" alt="Portrait photography placeholder image">
+      <img class="banner-image banner-image-right" src="img/BG22.jpg" alt="Event photography placeholder image">
+    </a>
+
+    <main class="hero card fade-up">
+      <section>
+        <p class="kicker">Photography Booking</p>
+        <h1>Book your next shoot in under 2 minutes.</h1>
+        <p>Reserve portraits, events, or commercial sessions with live availability, clear pricing, and instant confirmation. You can book anytime, anywhere. </p>
+ 
+      </section>
+
+      <aside class="card fade-up delay-1">
+        <h2>What you get</h2>
+        <ul class="feature-list">
+          <li>Flexible slots: weekday and weekend sessions</li>
+          <li>Package builder for location, style, and edits</li>
+          <li>Fast support from the Sheena Photography</li>
+        </ul>
+      </aside>
+    </main>
+
+    <section class="grid fade-up delay-2" style="margin-top:1rem;">
+      <article class="tile">
+        <h3>Portrait Sessions</h3>
+        <p>Indoor, outdoor, and studio style for personal or professional photos.</p>
+      </article>
+      <article class="tile">
+        <h3>Event Coverage</h3>
+        <p>Birthdays, engagements, and business events with same-week delivery options.</p>
+      </article>
+      <article class="tile">
+        <h3>Brand Content</h3>
+        <p>Product and social media content designed for growth and consistency.</p>
+      </article>
+    </section>
+
+    <div class="img-background">
+      <article class="image-magazine first-image">
+      <img id="bg1" src="img/BG8.jpg" alt="Background image">
+      <h1>Make your memories last forever</h1>
+      <p class="bg1-pg">Visit our photography at San Benito, Lipa City, and have your moments captured in stunning detail. Bring your loved ones and create lasting memories, a moment to remember. Wherever you are, we're here to capture it all.</p>
+       
+      <div class="img-bg-row">
+        <a class="view-img" href="gallery.html" id="view-gallery-btn" data-gallery-access="grant">View Gallery</a>
+          <a class="btn btn-primary home-btn" href="book-now.html">Start Booking</a>
+        
+        </div>
+    </article>
+       <article class="image-magazine bg4-card">
+      <img id="bg2" src="img/BG4.jpg" alt="Background image">
+      <h1>Have your special moments captured</h1>
+      <p class="bg4-p">captures the beauty of your most important moments. From celebrations to personal milestones, every photo is taken with care and creativity. Our goal is to turn your memories into timeless photographs.</p> 
+      </article> 
+    </div>
+
+<div class="gallery-controls" aria-label="Photo gallery controls">
+  <button class="gallery-nav gallery-nav-prev" type="button" aria-label="Scroll gallery left">&#10094;</button>
+  <div class="gallery-sideways" id="home-gallery">
+    <img src="img/BG1.jpg" alt="Gallery image 1">
+    <img src="img/BG2.jpg" alt="Gallery image 2">
+    <img src="img/BG3.jpg" alt="Gallery image 3">
+    <img src="img/BG5.jpg" alt="Gallery image 4">
+    <img src="img/BG10.jpg" alt="Gallery image 5">
+    <img src="img/BG6.jpg" alt="Gallery image 6">
+    <img src="img/BG7.jpg" alt="Gallery image 7">
+    <img src="img/BG8.jpg" alt="Gallery image 8">
+    <img src="img/BG11.jpg" alt="Gallery image 9">
+  </div>
+  <button class="gallery-nav gallery-nav-next" type="button" aria-label="Scroll gallery right">&#10095;</button>
+</div>
+
+
+    <p class="footnote">Need answers first? Visit the <a href="faq.html">FAQ page</a>.</p>
+  </div>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>0994469582</p>
+        </div>
+
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+  <script src="nav-auth.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var galleryBtn = document.getElementById('view-gallery-btn');
+      if (!galleryBtn) return;
+
+      galleryBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        try {
+          sessionStorage.setItem('gallery_access_granted', '1');
+        } catch (err) {
+          // Ignore storage errors and continue navigation.
+        }
+        window.location.href = 'gallery.html';
+      });
+    }());
+  </script>
+</body>
+</html>

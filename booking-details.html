@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheena Photography | Your Details</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="book-now-page">
+  <header>
+      <a class="logo" href="index.html">Sheena <span>Photography</span></a>
+      <nav data-auth-state="pending">
+        <a href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="fromo.html">Promo</a>
+        <a class="active" href="book-now.html">Book Now</a>
+        <a href="admin.html">Dashboard</a>
+        <a href="log-in.html">Log In</a>
+      </nav>
+  </header>
+
+  <div class="page-wrap">
+
+    <main class="card fade-up">
+      <!-- Booking summary strip -->
+      <div class="booking-summary">
+        <p class="kicker">Your Booking</p>
+        <div class="booking-summary-items">
+          <div class="booking-summary-item">
+            <strong>Session</strong>
+            <span id="sum-type">—</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Package</strong>
+            <span id="sum-package">—</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Promo</strong>
+            <span id="sum-promo">None</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Date</strong>
+            <span id="sum-date">—</span>
+          </div>
+          <div class="booking-summary-item">
+            <strong>Time</strong>
+            <span id="sum-time">—</span>
+          </div>
+        </div>
+      </div>
+
+      <h1>Your details</h1>
+      <p>Fill in your information below, then continue to payment.</p>
+
+      <form id="booking-details-form" onsubmit="submitBooking(event)">
+        <div class="split">
+          <label>
+            Full Name
+            <input type="text" name="name" placeholder="Your full name" required>
+          </label>
+          <label>
+            Email Address
+            <input type="email" name="email" placeholder="you@email.com" required>
+          </label>
+        </div>
+
+        <label>
+          Phone Number
+          <input type="tel" name="phone" placeholder="+63 0000-0000" required>
+        </label>
+
+        <label>
+          Special Requests or Notes
+          <textarea name="notes" rows="4" placeholder="Venue, theme, number of guests, style preferences..."></textarea>
+        </label>
+
+        <label style="display:flex; align-items:center; gap:0.45rem; margin-top:0.4rem; font-weight:600;">
+          <input id="remember-details" type="checkbox" style="width:1rem; height:1rem;">
+          Remember Me
+        </label>
+
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap; margin-top:0.4rem; align-items:center;">
+          <button class="btn btn-primary payment-primary-btn" type="submit">Continue to Payment</button>
+          <a class="btn" style="background:#e0e8e2; color:#122620;" href="javascript:history.back()">&#8592; Change Date</a>
+        </div>
+        <p class="payment-step-note">Next step after this form: choose your payment method (Cash or Online).</p>
+      </form>
+
+    </main>
+
+    <p class="footnote">A booking coordinator will confirm availability within 24 hours.</p>
+  </div>
+
+  <script>
+    function resolveApiUrl(path) {
+      var clean = String(path || '').replace(/^\/+/, '');
+      var preferredBase = '';
+      try {
+        preferredBase = (window.localStorage.getItem('apiBaseUrl') || '').trim();
+      } catch (e) {
+        preferredBase = '';
+      }
+      var isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      var onPhpServer = isLocalHost && window.location.port === '8000';
+      var onApacheLocalhost = isLocalHost && (!window.location.port || window.location.port === '80' || window.location.port === '443');
+      if (onPhpServer) {
+        return clean;
+      }
+      if (onApacheLocalhost) {
+        return clean;
+      }
+      if (preferredBase) {
+        return preferredBase.replace(/\/+$/, '') + '/' + clean;
+      }
+      if (isLocalHost) {
+        return 'http://127.0.0.1:8000/' + clean;
+      }
+      return clean;
+    }
+
+    var apiCredentials = window.location.port === '8000' ? 'same-origin' : 'include';
+
+    var rememberKey = 'bookingDetailsRemember';
+    var detailsKey = 'bookingDetailsLastInput';
+    var formEl = document.getElementById('booking-details-form');
+    var rememberCheckbox = document.getElementById('remember-details');
+    var params = new URLSearchParams(location.search);
+
+    function getRememberedDetails() {
+      try {
+        var raw = window.localStorage.getItem(detailsKey);
+        var parsed = raw ? JSON.parse(raw) : null;
+        if (!parsed || typeof parsed !== 'object') {
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyRememberedDetails() {
+      if (!formEl) {
+        return;
+      }
+      var remembered = getRememberedDetails();
+      if (!remembered) {
+        return;
+      }
+      formEl.name.value = String(remembered.name || '');
+      formEl.email.value = String(remembered.email || '');
+      formEl.phone.value = String(remembered.phone || '');
+      formEl.notes.value = String(remembered.notes || '');
+    }
+
+    function saveRememberedDetails(payload) {
+      try {
+        window.localStorage.setItem(detailsKey, JSON.stringify({
+          name: payload.name || '',
+          email: payload.email || '',
+          phone: payload.phone || '',
+          notes: payload.notes || ''
+        }));
+      } catch (e) {
+        // Ignore storage failures (private mode/quota exceeded).
+      }
+    }
+
+    function clearRememberedDetails() {
+      try {
+        window.localStorage.removeItem(detailsKey);
+      } catch (e) {
+        // Ignore storage failures.
+      }
+    }
+
+    var rememberEnabled = false;
+    try {
+      rememberEnabled = window.localStorage.getItem(rememberKey) === '1';
+    } catch (e) {
+      rememberEnabled = false;
+    }
+
+    if (rememberCheckbox) {
+      rememberCheckbox.checked = rememberEnabled;
+      rememberCheckbox.addEventListener('change', function () {
+        var enabled = !!rememberCheckbox.checked;
+        try {
+          window.localStorage.setItem(rememberKey, enabled ? '1' : '0');
+        } catch (e) {
+          // Ignore storage failures.
+        }
+        if (enabled) {
+          applyRememberedDetails();
+        } else {
+          clearRememberedDetails();
+        }
+      });
+    }
+
+    if (rememberEnabled) {
+      applyRememberedDetails();
+    }
+    document.getElementById('sum-type').textContent = params.get('type') || '—';
+    document.getElementById('sum-package').textContent = params.get('package') || '—';
+    document.getElementById('sum-promo').textContent = params.get('promo') || 'None';
+    document.getElementById('sum-date').textContent = params.get('date') || '—';
+    document.getElementById('sum-time').textContent = params.get('time') || '—';
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      var form = e.target;
+
+      var booking = {
+        type: params.get('type') || 'Session',
+        package: params.get('package') || 'Standard',
+        promo: params.get('promo') || 'None',
+        date: params.get('date') || 'Not selected',
+        time: params.get('time') || 'Not selected',
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim(),
+        notes: form.notes.value.trim()
+      };
+
+      if (rememberCheckbox && rememberCheckbox.checked) {
+        saveRememberedDetails(booking);
+      }
+
+      var response = await fetch(resolveApiUrl('api/bookings.php'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: apiCredentials,
+        body: JSON.stringify(booking)
+      });
+      var raw = await response.text();
+      var data;
+      try {
+        data = JSON.parse(raw);
+      } catch (parseErr) {
+        alert('Server returned non-JSON response from bookings API. Use PHP server (not Live Server).');
+        return;
+      }
+      if (!response.ok || !data.ok) {
+        alert((data && data.error) || 'Unable to save booking right now.');
+        return;
+      }
+
+      var next = new URLSearchParams({
+        bookingId: String(data.id || ''),
+        type: booking.type,
+        package: booking.package,
+        promo: booking.promo,
+        date: booking.date,
+        time: booking.time
+      });
+
+      var paymentUrl = 'payment.html?' + next.toString();
+      window.location.href = paymentUrl;
+    }
+  </script>
+
+  <footer class="studio-footer" aria-label="Footer">
+    <div class="studio-footer-inner">
+      <section class="studio-footer-brand">
+        <h2>Sheena<br><span>Photography</span></h2>
+        <div class="studio-social" aria-label="Social media">
+          <a href="https://www.facebook.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="img/facebook.png" alt="Facebook"></a>
+          <a href="https://www.instagram.com/kylenephotographyph" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="img/instagram.png" alt="instagram"></a>
+          
+          <a href="mailto:balotcoposheenamae6@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><img src="img/gmail.png" alt="Gmail"></a>
+        </div>
+      </section>
+
+      <section class="studio-footer-branches">
+        <div class="studio-branch">
+          <h3>Lipa City</h3>
+          <p>San Benito<br>Lipa City, Batangas City<br>0956163002<br>0994469582</p>
+        </div>
+
+      </section>
+    </div>
+    <p class="studio-footer-copy">&copy; Sheena Photography 2026</p>
+  </footer>
+  <script src="nav-auth.js"></script>
+</body>
+</html>
